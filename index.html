@@ -1,148 +1,811 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ERP - Dashboard Bisnis</title>
+  <title>Content Planner</title>
+  <link rel="icon" type="image/png" href="plannerlogo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --navy: #18233a;
-      --blue: #3f67e8;
-      --cyan: #66c7d9;
-      --orange: #efaf67;
-      --green: #56b98b;
-      --red: #dd6b78;
-      --ink: #1d2942;
-      --muted: #7d879d;
-      --line: #edf0f5;
-      --bg: #f6f8fb;
+      --bg: #F1ECFF; --surface: #FFFFFF; --subtle: #FAF8FF;
+      --ink: #14121F; --muted: #5B5675; --line: #E4DDF7; --line-strong: #14121F;
+      --purple: #7C5CFF; --lime: #C6F432; --pink: #FF6FB1; --sky: #7FD8FF; --yellow: #FFE45E;
+      --r-sm: 12px; --r-md: 20px;
     }
-    * { box-sizing: border-box; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      margin: 0;
-      font-family: Inter, "Segoe UI", Arial, sans-serif;
-      color: var(--ink);
+      font-family: 'Bricolage Grotesque', sans-serif;
       background: var(--bg);
+      background-image: radial-gradient(#CFC4F7 1.2px, transparent 1.2px);
+      background-size: 22px 22px;
+      color: var(--ink); line-height: 1.5; padding-bottom: 64px;
     }
-    .shell { display: grid; grid-template-columns: 230px 1fr; min-height: 100vh; }
-    aside {
-      position: fixed;
-      width: 230px;
-      height: 100vh;
-      background: #fff;
-      border-right: 1px solid var(--line);
-      padding: 30px 22px;
+    .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+    .wrap { max-width: 1360px; margin: 0 auto; padding: 0 16px; }
+
+    .topbar { position: sticky; top: 0; z-index: 40; background: #FFF; border-bottom: 2.5px solid var(--ink); padding: 12px 0; }
+    .topbar-flex { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .title-box h1 { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; display: flex; align-items: center; gap: 10px; }
+    .logo {
+      display: inline-grid; place-items: center; width: 36px; height: 36px; flex: none;
+      background: var(--lime); border: 2.5px solid var(--ink); border-radius: 50%;
+      box-shadow: 2px 2px 0 var(--ink); font-size: 1.05rem; transform: rotate(-8deg);
     }
-    .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 38px; font-size: 21px; font-weight: 800; }
-    .brand-mark {
-      width: 34px; height: 34px; display: grid; place-items: center;
-      color: #fff; background: var(--blue); border-radius: 10px;
+    .title-box p { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+    .btns { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 14px; border-radius: var(--r-sm); border: 2px solid var(--ink);
+      box-shadow: 3px 3px 0 var(--ink);
+      font-family: inherit; font-weight: 700; font-size: 0.86rem;
+      cursor: pointer; text-decoration: none; white-space: nowrap; color: var(--ink); background: #FFF;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
     }
-    nav a {
-      display: flex; align-items: center; gap: 12px;
-      height: 44px; padding: 0 13px; margin: 4px 0;
-      color: #748098; text-decoration: none; border-radius: 9px;
-      font-size: 14px; font-weight: 600;
+    .btn:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+    .btn:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--ink); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; box-shadow: 3px 3px 0 var(--ink); }
+    .btn:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--purple); outline-offset: 2px; }
+    .btn-blue { background: var(--purple); color: #FFF; }
+    .btn-green { background: var(--lime); }
+    .btn-red { background: var(--pink); }
+    .btn-light { background: #FFF; }
+    .btn-xs { padding: 5px 9px; font-size: 0.76rem; border-radius: 9px; box-shadow: 2px 2px 0 var(--ink); }
+    .btn-xs:hover { box-shadow: 3px 3px 0 var(--ink); }
+    .btn-del { background: #FFE0E6; color: #B3123A; }
+    #btnLoad::before { content: '📂'; }
+    #btnSave::before { content: '💾'; }
+    #btnXlsx::before { content: '📊'; }
+    #btnPdf::before { content: '📄'; }
+
+    .hero { padding: 28px 2px 2px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+    .hero h2 { font-size: clamp(1.7rem, 4.2vw, 2.7rem); font-weight: 800; letter-spacing: -0.035em; line-height: 1.08; max-width: 18ch; }
+    .sticker {
+      background: var(--yellow); border: 2.5px solid var(--ink); border-radius: 14px;
+      box-shadow: 4px 4px 0 var(--ink); padding: 8px 14px; font-weight: 700; font-size: 0.9rem;
+      transform: rotate(3deg);
     }
-    nav a.active { color: var(--blue); background: #eef2ff; }
-    main { grid-column: 2; padding: 24px 34px 40px; }
-    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 26px; }
-    h1 { margin: 0; font-size: 25px; }
-    .profile { display: flex; align-items: center; gap: 11px; font-size: 13px; font-weight: 700; }
-    .avatar {
-      width: 38px; height: 38px; border-radius: 50%;
-      background: #dce5ff; display: grid; place-items: center; color: var(--blue);
-    }
-    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+
     .card {
-      background: #fff; border: 1px solid var(--line); border-radius: 14px;
-      box-shadow: 0 5px 18px rgba(31, 45, 76, .025);
+      background: var(--surface); border: 2.5px solid var(--ink);
+      border-radius: var(--r-md); padding: 20px; margin-top: 22px; box-shadow: 6px 6px 0 var(--ink);
     }
-    .stat { padding: 20px; }
-    .stat-label { color: var(--muted); font-size: 12px; margin-bottom: 14px; }
-    .stat-value { font-size: 24px; font-weight: 800; }
-    .stat-foot { margin-top: 8px; color: var(--green); font-size: 11px; }
-    .grid { display: grid; grid-template-columns: 1.7fr 1fr; gap: 18px; margin-top: 18px; }
-    .panel { padding: 20px; min-height: 290px; }
-    .panel-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
-    .panel-title h2 { margin: 0; font-size: 15px; }
-    .chart { height: 220px; display: flex; align-items: end; gap: 12px; padding: 10px 8px 25px; border-bottom: 1px solid var(--line); }
-    .bar-group { flex: 1; display: flex; align-items: end; justify-content: center; gap: 4px; height: 100%; position: relative; }
-    .bar { width: 10px; border-radius: 4px 4px 0 0; }
-    .bar.blue { background: var(--blue); }
-    .bar.cyan { background: var(--cyan); }
-    .month { position: absolute; bottom: -20px; color: var(--muted); font-size: 10px; }
-    .activity { display: grid; gap: 16px; }
-    .activity-item { display: grid; grid-template-columns: 38px 1fr auto; align-items: center; gap: 10px; }
-    .icon { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; font-size: 13px; }
-    .icon.blue { background: #edf2ff; color: var(--blue); }
-    .icon.green { background: #eaf8f1; color: var(--green); }
-    .icon.orange { background: #fff4e7; color: #d89448; }
-    .activity strong { display: block; font-size: 12px; }
-    .activity span { color: var(--muted); font-size: 10px; }
-    .amount { font-size: 12px; font-weight: 800; }
-    @media (max-width: 900px) {
-      .shell { grid-template-columns: 74px 1fr; }
-      aside { width: 74px; padding: 24px 13px; }
-      .brand { justify-content: center; }
-      .brand-text, nav a span { display: none; }
-      nav a { justify-content: center; padding: 0; }
-      main { grid-column: 2; padding: 22px; }
-      .stats { grid-template-columns: repeat(2, 1fr); }
-      .grid { grid-template-columns: 1fr; }
+    .card-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 16px; }
+    .card-top h2 { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.01em; display: flex; align-items: center; gap: 9px; }
+    .card-top h2::before {
+      content: ''; width: 16px; height: 16px; flex: none; background: var(--pink);
+      border: 2.5px solid var(--ink); border-radius: 50%;
     }
+    #formCard .card-top h2::before { background: var(--lime); }
+
+    label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--ink); margin-bottom: 5px; }
+    input, select, textarea {
+      width: 100%; padding: 9px 11px; border-radius: var(--r-sm);
+      border: 2px solid var(--ink); background: #FFF;
+      font-family: inherit; font-size: 0.9rem; color: var(--ink);
+    }
+    input::placeholder, textarea::placeholder { color: #9A94B5; }
+    input:focus, select:focus, textarea:focus { outline: none; box-shadow: 3px 3px 0 var(--purple); }
+
+    .g-meta { display: grid; grid-template-columns: 1fr 1.3fr 1fr 1.3fr; gap: 12px; }
+    .g-6 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-bottom: 12px; }
+    .g-3 { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 12px; margin-bottom: 12px; }
+    .g-5 { display: grid; grid-template-columns: 1fr 1fr 0.7fr 0.7fr 0.7fr; gap: 12px; margin-bottom: 16px; }
+
+    .filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+    .filters select, .filters input { width: auto; min-width: 150px; padding: 7px 10px; font-size: 0.84rem; border-radius: 999px; }
+
+    .tbl-box { width: 100%; overflow-x: auto; border: 2px solid var(--ink); border-radius: 14px; background: #FFF; }
+    table { width: 100%; min-width: 1180px; border-collapse: collapse; font-size: 0.84rem; }
+    th {
+      background: var(--ink); color: var(--lime); text-align: left;
+      padding: 11px 10px; font-size: 0.8rem; font-weight: 700; white-space: nowrap;
+      border-right: 1px solid rgba(255,255,255,0.15);
+    }
+    td { padding: 10px; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); vertical-align: top; background: #FFF; }
+    tbody tr:hover td { background: var(--subtle); }
+
+    .badge { display: inline-block; padding: 3px 10px; border: 1.5px solid var(--ink); border-radius: 999px; font-size: 0.74rem; font-weight: 700; color: var(--ink); }
+    .b-SINGLE { background: var(--yellow); }
+    .b-CAROUSEL { background: #C9B6FF; }
+    .b-REELS { background: #8FF0B5; }
+    .b-STORY { background: var(--sky); }
+    .b-pilar { background: #FFC4DE; }
+    .b-week { background: #FFD6A5; }
+
+    .clamp { max-width: 230px; white-space: pre-wrap; word-break: break-word; }
+    .thumb { width: 60px; height: 60px; object-fit: cover; border-radius: 10px; border: 2px solid var(--ink); }
+    .act-col { display: flex; flex-direction: column; gap: 5px; }
+    .act-row { display: flex; gap: 5px; }
+
+    .banner {
+      display: none; margin-top: 18px; padding: 11px 14px; border: 2px solid var(--ink);
+      border-radius: var(--r-sm); background: #F1FFC2; box-shadow: 3px 3px 0 var(--ink);
+      font-size: 0.88rem; font-weight: 600; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .banner.show { display: flex; flex-wrap: wrap; }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; z-index: 99; max-width: calc(100vw - 40px);
+      background: var(--ink); color: var(--lime); padding: 11px 16px; border-radius: 12px;
+      box-shadow: 4px 4px 0 var(--purple); font-size: 0.86rem; font-weight: 700;
+      opacity: 0; transform: translateY(8px); transition: opacity 0.2s ease, transform 0.2s ease; pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: none; }
+
+    @media (max-width: 900px) { .g-meta, .g-6, .g-3, .g-5 { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 580px) {
+      .g-meta, .g-6, .g-3, .g-5 { grid-template-columns: 1fr; }
+      .card { padding: 16px; box-shadow: 4px 4px 0 var(--ink); }
+      .btns { width: 100%; }
+      .btns .btn { flex: 1 1 calc(50% - 10px); }
+    }
+    @media (prefers-reduced-motion: reduce) { .btn, .toast { transition: none; } }
   </style>
 </head>
 <body>
-  <div class="shell">
-    <aside>
-      <div class="brand"><div class="brand-mark">E</div><span class="brand-text">ERP</span></div>
-      <nav>
-        <a class="active" href="#"><b>⌂</b><span>Dashboard</span></a>
-        <a href="#"><b>▦</b><span>Produk</span></a>
-        <a href="#"><b>◎</b><span>Pelanggan</span></a>
-        <a href="#"><b>□</b><span>Pesanan</span></a>
-        <a href="#"><b>▥</b><span>Inventori</span></a>
-        <a href="#"><b>◫</b><span>Keuangan</span></a>
-        <a href="#"><b>⚙</b><span>Pengaturan</span></a>
-      </nav>
-    </aside>
-    <main>
-      <header>
-        <h1>Dashboard</h1>
-        <div class="profile"><div class="avatar">FA</div><div>Fajar A<br><span style="color:#99a1b1;font-size:10px">Administrator</span></div></div>
-      </header>
-      <section class="stats">
-        <article class="card stat"><div class="stat-label">Total Pendapatan</div><div class="stat-value">Rp 248,5 Jt</div><div class="stat-foot">↑ 12,5% bulan ini</div></article>
-        <article class="card stat"><div class="stat-label">Pesanan Baru</div><div class="stat-value">1.284</div><div class="stat-foot">↑ 8,2% bulan ini</div></article>
-        <article class="card stat"><div class="stat-label">Pelanggan Aktif</div><div class="stat-value">892</div><div class="stat-foot">↑ 5,4% bulan ini</div></article>
-        <article class="card stat"><div class="stat-label">Stok Menipis</div><div class="stat-value">24</div><div class="stat-foot" style="color:#dd6b78">↓ Butuh perhatian</div></article>
-      </section>
-      <section class="grid">
-        <article class="card panel">
-          <div class="panel-title"><h2>Ringkasan Penjualan</h2><span style="color:#99a1b1;font-size:11px">2026 ▾</span></div>
-          <div class="chart">
-            <div class="bar-group"><div class="bar blue" style="height:50%"></div><div class="bar cyan" style="height:38%"></div><span class="month">Jan</span></div>
-            <div class="bar-group"><div class="bar blue" style="height:58%"></div><div class="bar cyan" style="height:46%"></div><span class="month">Feb</span></div>
-            <div class="bar-group"><div class="bar blue" style="height:48%"></div><div class="bar cyan" style="height:56%"></div><span class="month">Mar</span></div>
-            <div class="bar-group"><div class="bar blue" style="height:68%"></div><div class="bar cyan" style="height:61%"></div><span class="month">Apr</span></div>
-            <div class="bar-group"><div class="bar blue" style="height:79%"></div><div class="bar cyan" style="height:68%"></div><span class="month">Mei</span></div>
-            <div class="bar-group"><div class="bar blue" style="height:72%"></div><div class="bar cyan" style="height:74%"></div><span class="month">Jun</span></div>
-            <div class="bar-group"><div class="bar blue" style="height:88%"></div><div class="bar cyan" style="height:79%"></div><span class="month">Jul</span></div>
-            <div class="bar-group"><div class="bar blue" style="height:83%"></div><div class="bar cyan" style="height:72%"></div><span class="month">Agu</span></div>
-          </div>
-        </article>
-        <article class="card panel">
-          <div class="panel-title"><h2>Aktivitas Terbaru</h2><span style="color:#3f67e8;font-size:11px">Lihat semua</span></div>
-          <div class="activity">
-            <div class="activity-item"><div class="icon blue">PS</div><div><strong>Pesanan baru #1024</strong><span>2 menit lalu</span></div><div class="amount">Rp 12,5 Jt</div></div>
-            <div class="activity-item"><div class="icon green">PV</div><div><strong>Pembayaran diterima</strong><span>18 menit lalu</span></div><div class="amount">Rp 8,2 Jt</div></div>
-            <div class="activity-item"><div class="icon orange">ST</div><div><strong>Stok diperbarui</strong><span>1 jam lalu</span></div><div class="amount">+240</div></div>
-            <div class="activity-item"><div class="icon blue">PL</div><div><strong>Pelanggan baru</strong><span>3 jam lalu</span></div><div class="amount">PT Maju</div></div>
-          </div>
-        </article>
-      </section>
-    </main>
-  </div>
+  <header class="topbar">
+    <div class="wrap topbar-flex">
+      <div class="title-box">
+        <h1><span class="logo">✦</span>O'cool Content Planner</h1>
+        <p>Matriks konten, jadwal upload, dan export Excel / PDF dalam satu tempat.</p>
+      </div>
+      <div class="btns">
+        <button type="button" class="btn btn-light" id="btnLoad">Muat Plan</button>
+        <button type="button" class="btn btn-blue" id="btnSave">Simpan ke Sheets</button>
+        <button type="button" class="btn btn-green" id="btnXlsx">Download Excel (.xlsx)</button>
+        <button type="button" class="btn btn-red" id="btnPdf">Download PDF (.pdf)</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <h2>Susun konten bulan ini, tanpa drama.</h2>
+      <span class="sticker">Isi form, cek tabel, download.</span>
+    </section>
+    <div class="banner" id="infoBanner">
+      <span id="infoBannerText"></span>
+      <a href="#" target="_blank" rel="noopener" id="infoBannerLink" class="btn btn-blue btn-xs">Buka File</a>
+    </div>
+
+    <section class="card">
+      <div class="card-top">
+        <h2>Identitas Campaign</h2>
+        <button type="button" class="btn btn-light btn-xs" id="btnSample">+ Isi Contoh 4 Konten</button>
+      </div>
+      <div class="g-meta">
+        <div>
+          <label for="mId">Plan ID (Opsional)</label>
+          <input type="text" id="mId" class="mono" placeholder="IGPLAN-2026-123" style="text-transform:uppercase;">
+        </div>
+        <div>
+          <label for="mBrand">Nama Brand / Campaign</label>
+          <input type="text" id="mBrand" placeholder="Contoh: Campaign Akhir Tahun">
+        </div>
+        <div>
+          <label for="mPeriode">Bulan / Periode</label>
+          <input type="text" id="mPeriode" placeholder="Desember 2026">
+        </div>
+        <div>
+          <label for="mCatatan">Catatan Campaign</label>
+          <input type="text" id="mCatatan" placeholder="Target awareness / promosi">
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="formCard">
+      <div class="card-top">
+        <h2 id="formHeading">Tambah Jadwal Konten</h2>
+        <button type="button" class="btn btn-light btn-xs" id="btnCancel" style="display:none;">Batal Edit</button>
+      </div>
+
+      <div class="g-6">
+        <div>
+          <label for="fWeek">Minggu</label>
+          <select id="fWeek">
+            <option>Week 1</option>
+            <option>Week 2</option>
+            <option>Week 3</option>
+            <option>Week 4</option>
+            <option>Week 5</option>
+          </select>
+        </div>
+        <div>
+          <label for="fDate">Tanggal *</label>
+          <input type="date" id="fDate" class="mono">
+        </div>
+        <div>
+          <label for="fTime">Jam Upload</label>
+          <input type="time" id="fTime" class="mono" value="12:00">
+        </div>
+        <div>
+          <label for="fPilar">Pilar Konten</label>
+          <select id="fPilar">
+            <option>Edukasi</option>
+            <option>Promosi</option>
+            <option>Engagement</option>
+            <option>Brand / BTS</option>
+            <option>Event / Promo</option>
+          </select>
+        </div>
+        <div>
+          <label for="fFormat">Format</label>
+          <select id="fFormat">
+            <option>SINGLE POST</option>
+            <option>CAROUSEL</option>
+            <option>REELS</option>
+            <option>STORY</option>
+          </select>
+        </div>
+        <div>
+          <label for="fPic">PIC</label>
+          <input type="text" id="fPic" placeholder="Nama PIC">
+        </div>
+      </div>
+
+      <div class="g-3">
+        <div>
+          <label for="fIde">Ide Konten / Hook *</label>
+          <textarea id="fIde" rows="3" placeholder="Hook utama atau poin konten..."></textarea>
+        </div>
+        <div>
+          <label for="fCaption">Copywriting / Caption + CTA</label>
+          <textarea id="fCaption" rows="3" placeholder="Teks caption dan ajakan..."></textarea>
+        </div>
+        <div>
+          <label for="fTag">Hashtag</label>
+          <textarea id="fTag" rows="3" placeholder="#hashtag1 #hashtag2"></textarea>
+        </div>
+      </div>
+
+      <div class="g-5">
+        <div>
+          <label for="fRef">Referensi Link</label>
+          <input type="text" id="fRef" placeholder="https://drive.google.com/...">
+        </div>
+        <div>
+          <label for="fImg">URL Gambar Preview</label>
+          <input type="text" id="fImg" placeholder="https://.../gambar.jpg">
+        </div>
+        <div>
+          <label for="fDesain">Desain</label>
+          <select id="fDesain">
+            <option>Draft</option>
+            <option>In Design</option>
+            <option>Review</option>
+            <option>Ready</option>
+          </select>
+        </div>
+        <div>
+          <label for="fAppr">Approval</label>
+          <select id="fAppr">
+            <option>Pending</option>
+            <option>Approved</option>
+            <option>Revision</option>
+          </select>
+        </div>
+        <div>
+          <label for="fPost">Posting</label>
+          <select id="fPost">
+            <option>Scheduled</option>
+            <option>Posted</option>
+            <option>Hold</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-blue" id="btnAddRow">+ Tambah ke Tabel Content Plan</button>
+    </section>
+
+    <section class="card">
+      <div class="card-top">
+        <h2>Matriks Kalender Konten (<span class="mono" id="totalBadge">0</span>)</h2>
+      </div>
+      <div class="filters">
+        <select id="fltFormat">
+          <option value="ALL">Semua Format</option>
+          <option value="SINGLE POST">SINGLE POST</option>
+          <option value="CAROUSEL">CAROUSEL</option>
+          <option value="REELS">REELS</option>
+          <option value="STORY">STORY</option>
+        </select>
+        <select id="fltPilar">
+          <option value="ALL">Semua Pilar</option>
+          <option value="Edukasi">Edukasi</option>
+          <option value="Promosi">Promosi</option>
+          <option value="Engagement">Engagement</option>
+          <option value="Brand / BTS">Brand / BTS</option>
+          <option value="Event / Promo">Event / Promo</option>
+        </select>
+        <select id="fltPost">
+          <option value="ALL">Semua Status Posting</option>
+          <option value="Scheduled">Scheduled</option>
+          <option value="Posted">Posted</option>
+          <option value="Hold">Hold</option>
+        </select>
+        <input type="text" id="fltSearch" placeholder="Cari ide / caption / PIC...">
+      </div>
+
+      <div class="tbl-box">
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Minggu</th>
+              <th>Tanggal &amp; Jam</th>
+              <th>Pilar</th>
+              <th>Format</th>
+              <th>PIC</th>
+              <th>Ide / Hook</th>
+              <th>Caption</th>
+              <th>Hashtag</th>
+              <th>Referensi</th>
+              <th>Preview</th>
+              <th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tblBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function() {
+      const STORE_KEY = "ig_planner_clean_v1";
+      const app = {
+        planId: "",
+        brandName: "",
+        periode: "Desember 2026",
+        catatan: "",
+        items: [],
+        editIdx: -1
+      };
+
+      function $(id) { return document.getElementById(id); }
+      function val(id) {
+        const el = $(id);
+        return el && typeof el.value === "string" ? el.value : "";
+      }
+      function setVal(id, v) {
+        const el = $(id);
+        if (el) el.value = v || "";
+      }
+
+      function toast(msg) {
+        const el = $("toast");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(el._t);
+        el._t = setTimeout(function() { el.classList.remove("show"); }, 2600);
+      }
+
+      function esc(s) {
+        return String(s || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      const API_URL = "https://script.google.com/macros/s/AKfycbxjKxe9J0C7GDbzuusTncLMxGqF0uE96L82kCe4D6lFZk5wVKxmffD8D3oaQx3Pbt8m/exec";
+
+      function callApi(action, payload) {
+        return fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" }, // jangan application/json, biar tidak kena preflight CORS
+          body: JSON.stringify({ action: action, payload: payload || {} })
+        }).then(function(r) { return r.json(); });
+      }
+
+      function saveCache() {
+        try {
+          sessionStorage.setItem(STORE_KEY, JSON.stringify({
+            planId: app.planId,
+            brandName: app.brandName,
+            periode: app.periode,
+            catatan: app.catatan,
+            items: app.items
+          }));
+        } catch (e) {}
+      }
+
+      function loadCache() {
+        try {
+          const raw = sessionStorage.getItem(STORE_KEY);
+          if (!raw) return;
+          const d = JSON.parse(raw);
+          app.planId = d.planId || "";
+          app.brandName = d.brandName || "";
+          app.periode = d.periode || "Desember 2026";
+          app.catatan = d.catatan || "";
+          app.items = Array.isArray(d.items) ? d.items : [];
+        } catch (e) {
+          app.items = [];
+        }
+      }
+
+      function syncMeta() {
+        app.planId = val("mId").trim().toUpperCase();
+        app.brandName = val("mBrand").trim();
+        app.periode = val("mPeriode").trim();
+        app.catatan = val("mCatatan").trim();
+        saveCache();
+      }
+
+      function showBanner(text, url, label) {
+        const b = $("infoBanner");
+        const t = $("infoBannerText");
+        const a = $("infoBannerLink");
+        if (t) t.textContent = text;
+        if (a) {
+          if (url) {
+            a.href = url;
+            a.textContent = label || "Buka File";
+            a.style.display = "inline-flex";
+          } else {
+            a.style.display = "none";
+          }
+        }
+        if (b) b.classList.add("show");
+      }
+
+      function addOrUpdateRow() {
+        const tanggal = val("fDate").trim();
+        const ideHook = val("fIde").trim();
+        if (!tanggal || !ideHook) {
+          toast("Isi minimal Tanggal dan Ide Konten / Hook.");
+          return;
+        }
+
+        const entry = {
+          minggu: val("fWeek") || "Week 1",
+          tanggal: tanggal,
+          jam: val("fTime").trim() || "12:00",
+          pilar: val("fPilar") || "Edukasi",
+          format: (val("fFormat") || "SINGLE POST").toUpperCase(),
+          pic: val("fPic").trim() || "-",
+          ideHook: ideHook,
+          caption: val("fCaption").trim(),
+          hashtag: val("fTag").trim(),
+          referensi: val("fRef").trim(),
+          previewUrl: val("fImg").trim(),
+          statusDesain: val("fDesain") || "Draft",
+          statusApproval: val("fAppr") || "Pending",
+          statusPosting: val("fPost") || "Scheduled"
+        };
+
+        if (app.editIdx >= 0 && app.items[app.editIdx]) {
+          app.items[app.editIdx] = entry;
+          toast("Baris konten diperbarui.");
+        } else {
+          app.items.push(entry);
+          toast("Konten ditambahkan ke tabel.");
+        }
+
+        resetForm();
+        saveCache();
+        renderTable();
+      }
+
+      function resetForm() {
+        app.editIdx = -1;
+        setVal("fIde", "");
+        setVal("fCaption", "");
+        setVal("fTag", "");
+        setVal("fRef", "");
+        setVal("fImg", "");
+        if ($("formHeading")) $("formHeading").textContent = "Tambah Jadwal Konten";
+        if ($("btnAddRow")) $("btnAddRow").textContent = "+ Tambah ke Tabel Content Plan";
+        if ($("btnCancel")) $("btnCancel").style.display = "none";
+      }
+
+      function startEdit(idx) {
+        const it = app.items[idx];
+        if (!it) return;
+        app.editIdx = idx;
+        setVal("fWeek", it.minggu);
+        setVal("fDate", it.tanggal);
+        setVal("fTime", it.jam);
+        setVal("fPilar", it.pilar);
+        setVal("fFormat", it.format);
+        setVal("fPic", it.pic === "-" ? "" : it.pic);
+        setVal("fIde", it.ideHook);
+        setVal("fCaption", it.caption);
+        setVal("fTag", it.hashtag);
+        setVal("fRef", it.referensi);
+        setVal("fImg", it.previewUrl);
+        setVal("fDesain", it.statusDesain);
+        setVal("fAppr", it.statusApproval);
+        setVal("fPost", it.statusPosting);
+
+        if ($("formHeading")) $("formHeading").textContent = "Edit Konten #" + (idx + 1);
+        if ($("btnAddRow")) $("btnAddRow").textContent = "Simpan Perubahan";
+        if ($("btnCancel")) $("btnCancel").style.display = "inline-flex";
+        if ($("formCard")) $("formCard").scrollIntoView({ behavior: "smooth" });
+      }
+
+      function fillSample() {
+        const ym = new Date().toISOString().slice(0, 7);
+        app.brandName = app.brandName || "Brand Kreatif";
+        app.periode = app.periode || "Desember 2026";
+        setVal("mBrand", app.brandName);
+        setVal("mPeriode", app.periode);
+
+        app.items = [
+          {
+            minggu: "Week 1", tanggal: ym + "-05", jam: "10:00", pilar: "Edukasi", format: "CAROUSEL",
+            pic: "Tim Konten", ideHook: "5 Kesalahan Saat Menyusun Content Plan Bulanan",
+            caption: "Simpan panduan ini biar jadwal upload tim makin rapi dan konsisten!",
+            hashtag: "#contentplan #instagramtips #kreator", referensi: "", previewUrl: "",
+            statusDesain: "Ready", statusApproval: "Approved", statusPosting: "Scheduled"
+          },
+          {
+            minggu: "Week 2", tanggal: ym + "-12", jam: "16:00", pilar: "Promosi", format: "SINGLE POST",
+            pic: "Tim Desain", ideHook: "Promo Spesial Akhir Tahun — Diskon Paket Bundle",
+            caption: "Dapatkan penawaran terbaik bulan ini. Cek detailnya sekarang!",
+            hashtag: "#promo #diskon #spesial", referensi: "", previewUrl: "",
+            statusDesain: "In Design", statusApproval: "Pending", statusPosting: "Scheduled"
+          },
+          {
+            minggu: "Week 3", tanggal: ym + "-19", jam: "18:30", pilar: "Brand / BTS", format: "REELS",
+            pic: "Tim Video", ideHook: "Behind The Scenes: Proses Produksi & QC",
+            caption: "Intip keseruan di balik layar sebelum produk siap kirim.",
+            hashtag: "#bts #reels #behindthescenes", referensi: "", previewUrl: "",
+            statusDesain: "Review", statusApproval: "Approved", statusPosting: "Scheduled"
+          },
+          {
+            minggu: "Week 4", tanggal: ym + "-26", jam: "13:00", pilar: "Engagement", format: "STORY",
+            pic: "Tim Sosmed", ideHook: "Q&A / Polling Topik Konten Bulan Depan",
+            caption: "Topik apa yang paling ingin kamu bahas di bulan berikutnya?",
+            hashtag: "#qna #polling #komunitas", referensi: "", previewUrl: "",
+            statusDesain: "Draft", statusApproval: "Pending", statusPosting: "Scheduled"
+          }
+        ];
+
+        resetForm();
+        saveCache();
+        renderTable();
+        toast("4 contoh konten berhasil dimuat.");
+      }
+
+      function renderTable() {
+        const tbody = $("tblBody");
+        if (!tbody) return;
+        if ($("totalBadge")) $("totalBadge").textContent = app.items.length + " Konten";
+
+        const ff = val("fltFormat") || "ALL";
+        const fp = val("fltPilar") || "ALL";
+        const fs = val("fltPost") || "ALL";
+        const q = val("fltSearch").trim().toLowerCase();
+
+        const rows = app.items
+          .map(function(it, idx) { return { it: it, idx: idx }; })
+          .filter(function(o) {
+            const x = o.it;
+            if (ff !== "ALL" && x.format !== ff) return false;
+            if (fp !== "ALL" && x.pilar !== fp) return false;
+            if (fs !== "ALL" && x.statusPosting !== fs) return false;
+            if (q) {
+              const hay = [x.ideHook, x.caption, x.pic, x.hashtag, x.pilar].join(" ").toLowerCase();
+              if (hay.indexOf(q) === -1) return false;
+            }
+            return true;
+          });
+
+        if (!rows.length) {
+          tbody.innerHTML = '<tr><td colspan="13" style="text-align:center;padding:24px;color:#64748B;">Belum ada data konten. Isi form di atas atau klik "+ Isi Contoh 4 Konten".</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = rows.map(function(o) {
+          const it = o.it;
+          const idx = o.idx;
+          const fmtCls = "b-" + String(it.format || "SINGLE").split(" ")[0];
+          const refCell = it.referensi && /^https?:\/\//i.test(it.referensi)
+            ? '<a href="' + esc(it.referensi) + '" target="_blank" rel="noopener">Link</a>'
+            : "-";
+          const imgCell = it.previewUrl && /^https?:\/\//i.test(it.previewUrl) && !/script\.google\.com/i.test(it.previewUrl)
+            ? '<img src="' + esc(it.previewUrl) + '" class="thumb" alt="img" onerror="this.style.display=\'none\'">'
+            : "-";
+
+          return (
+            "<tr>" +
+              '<td class="mono" style="text-align:center;font-weight:700;">' + (idx + 1) + "</td>" +
+              '<td><span class="badge b-week">' + esc(it.minggu) + "</span></td>" +
+              '<td class="mono" style="white-space:nowrap;"><strong>' + esc(it.tanggal) + "</strong><br>" + esc(it.jam) + "</td>" +
+              '<td><span class="badge b-pilar">' + esc(it.pilar) + "</span></td>" +
+              '<td><span class="badge ' + esc(fmtCls) + '">' + esc(it.format) + "</span></td>" +
+              "<td>" + esc(it.pic) + "</td>" +
+              '<td><div class="clamp">' + esc(it.ideHook) + "</div></td>" +
+              '<td><div class="clamp">' + esc(it.caption || "-") + "</div></td>" +
+              '<td><div class="clamp">' + esc(it.hashtag || "-") + "</div></td>" +
+              "<td>" + refCell + "</td>" +
+              "<td>" + imgCell + "</td>" +
+              '<td style="font-size:0.75rem;">D: ' + esc(it.statusDesain) + "<br>A: " + esc(it.statusApproval) + "<br>P: " + esc(it.statusPosting) + "</td>" +
+              "<td>" +
+                '<div class="act-col">' +
+                  '<div class="act-row">' +
+                    '<button type="button" class="btn btn-light btn-xs" data-act="up" data-i="' + idx + '">&uarr;</button>' +
+                    '<button type="button" class="btn btn-light btn-xs" data-act="dn" data-i="' + idx + '">&darr;</button>' +
+                  "</div>" +
+                  '<button type="button" class="btn btn-light btn-xs" data-act="edit" data-i="' + idx + '">Edit</button>' +
+                  '<button type="button" class="btn btn-del btn-xs" data-act="del" data-i="' + idx + '">Hapus</button>' +
+                "</div>" +
+              "</td>" +
+            "</tr>"
+          );
+        }).join("");
+      }
+
+      function triggerDownload(b64, name, mime) {
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const blob = new Blob([bytes], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function() { URL.revokeObjectURL(url); }, 4000);
+      }
+
+      function saveToSheet(doneCb) {
+        syncMeta();
+        if (!app.items.length) { toast("Tambahkan minimal 1 konten dulu."); return; }
+        if (API_URL.indexOf("PASTE_") === 0) { toast("API_URL belum diisi."); return; }
+
+        const btn = $("btnSave");
+        if (btn) { btn.disabled = true; btn.textContent = "Menyimpan..."; }
+
+        callApi("save", {
+          planId: app.planId, brandName: app.brandName,
+          periode: app.periode, catatan: app.catatan, items: app.items
+        })
+        .then(function(res) {
+          if (btn) { btn.disabled = false; btn.textContent = "Simpan ke Sheets"; }
+          if (!res || !res.success) { toast((res && res.message) || "Gagal menyimpan."); return; }
+          app.planId = res.planId;
+          setVal("mId", res.planId);
+          saveCache();
+          showBanner("Tersimpan dengan Plan ID: " + res.planId, res.spreadsheetUrl, "Buka Spreadsheet");
+          toast("Tersimpan! ID: " + res.planId);
+          if (typeof doneCb === "function") doneCb(res.planId);
+        })
+        .catch(function(err) {
+          if (btn) { btn.disabled = false; btn.textContent = "Simpan ke Sheets"; }
+          toast("Error: " + (err && err.message ? err.message : "Gagal terhubung"));
+        });
+      }
+
+      function loadFromSheet() {
+        const cur = val("mId").trim().toUpperCase();
+        const target = prompt("Masukkan Plan ID (contoh: IGPLAN-2026-123):", cur);
+        if (!target) return;
+
+        const btn = $("btnLoad");
+        if (btn) { btn.disabled = true; btn.textContent = "Memuat..."; }
+
+        callApi("load", { planId: target })
+          .then(function(res) {
+            if (btn) { btn.disabled = false; btn.textContent = "Muat Plan"; }
+            if (!res || !res.success) { toast((res && res.message) || "Tidak ditemukan."); return; }
+            app.planId = res.meta.planId;
+            app.brandName = res.meta.brandName;
+            app.periode = res.meta.periode;
+            app.catatan = res.meta.catatan;
+            app.items = res.items || [];
+            setVal("mId", app.planId);
+            setVal("mBrand", app.brandName);
+            setVal("mPeriode", app.periode);
+            setVal("mCatatan", app.catatan);
+            resetForm(); saveCache(); renderTable();
+            toast("Dimuat: " + app.planId);
+          })
+          .catch(function(err) {
+            if (btn) { btn.disabled = false; btn.textContent = "Muat Plan"; }
+            toast("Error: " + (err && err.message ? err.message : "Gagal memuat"));
+          });
+      }
+
+      function doExport(kind) {
+        syncMeta();
+        if (!app.items.length) { toast("Tambahkan minimal 1 konten sebelum export."); return; }
+
+        saveToSheet(function(savedId) {
+          const isXlsx = kind === "xlsx";
+          const btn = $(isXlsx ? "btnXlsx" : "btnPdf");
+          const orig = isXlsx ? "Download Excel (.xlsx)" : "Download PDF (.pdf)";
+          if (btn) { btn.disabled = true; btn.textContent = "Menyiapkan..."; }
+
+          callApi(isXlsx ? "exportXlsx" : "exportPdf", { planId: savedId })
+            .then(function(res) {
+              if (btn) { btn.disabled = false; btn.textContent = orig; }
+              if (!res || !res.success) { toast((res && res.message) || "Export gagal."); return; }
+              if (res.base64) triggerDownload(res.base64, res.fileName, res.mimeType);
+              showBanner("Berhasil mengunduh " + res.fileName, res.fileUrl, "Buka di Drive");
+              toast("Terunduh: " + res.fileName);
+            })
+            .catch(function(err) {
+              if (btn) { btn.disabled = false; btn.textContent = orig; }
+              toast("Error export: " + (err && err.message ? err.message : "Gagal"));
+            });
+        });
+      }
+
+      function bindEvents() {
+        if ($("btnAddRow")) $("btnAddRow").addEventListener("click", addOrUpdateRow);
+        if ($("btnCancel")) $("btnCancel").addEventListener("click", resetForm);
+        if ($("btnSample")) $("btnSample").addEventListener("click", fillSample);
+        if ($("btnSave")) $("btnSave").addEventListener("click", function() { saveToSheet(); });
+        if ($("btnLoad")) $("btnLoad").addEventListener("click", loadFromSheet);
+        if ($("btnXlsx")) $("btnXlsx").addEventListener("click", function() { doExport("xlsx"); });
+        if ($("btnPdf")) $("btnPdf").addEventListener("click", function() { doExport("pdf"); });
+
+        ["mId", "mBrand", "mPeriode", "mCatatan"].forEach(function(id) {
+          if ($(id)) $(id).addEventListener("input", syncMeta);
+        });
+        ["fltFormat", "fltPilar", "fltPost"].forEach(function(id) {
+          if ($(id)) $(id).addEventListener("change", renderTable);
+        });
+        if ($("fltSearch")) $("fltSearch").addEventListener("input", renderTable);
+
+        if ($("tblBody")) {
+          $("tblBody").addEventListener("click", function(ev) {
+            const btn = ev.target.closest("button[data-act]");
+            if (!btn) return;
+            const act = btn.getAttribute("data-act");
+            const idx = Number(btn.getAttribute("data-i"));
+            if (isNaN(idx) || !app.items[idx]) return;
+
+            if (act === "edit") {
+              startEdit(idx);
+            } else if (act === "del") {
+              if (confirm("Hapus baris #" + (idx + 1) + "?")) {
+                app.items.splice(idx, 1);
+                if (app.editIdx === idx) resetForm();
+                saveCache();
+                renderTable();
+                toast("Baris dihapus.");
+              }
+            } else if (act === "up" && idx > 0) {
+              const tmp = app.items[idx - 1];
+              app.items[idx - 1] = app.items[idx];
+              app.items[idx] = tmp;
+              saveCache();
+              renderTable();
+            } else if (act === "dn" && idx < app.items.length - 1) {
+              const tmp = app.items[idx + 1];
+              app.items[idx + 1] = app.items[idx];
+              app.items[idx] = tmp;
+              saveCache();
+              renderTable();
+            }
+          });
+        }
+      }
+
+      loadCache();
+      setVal("fDate", new Date().toISOString().split("T")[0]);
+      setVal("mId", app.planId);
+      setVal("mBrand", app.brandName);
+      setVal("mPeriode", app.periode);
+      setVal("mCatatan", app.catatan);
+      bindEvents();
+      renderTable();
+    })();
+  </script>
 </body>
 </html>
