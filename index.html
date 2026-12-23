@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ERP - Dashboard Bisnis</title>
+  <style>
+    :root {
+      --navy: #18233a;
+      --blue: #3f67e8;
+      --cyan: #66c7d9;
+      --orange: #efaf67;
+      --green: #56b98b;
+      --red: #dd6b78;
+      --ink: #1d2942;
+      --muted: #7d879d;
+      --line: #edf0f5;
+      --bg: #f6f8fb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+    }
+    .shell { display: grid; grid-template-columns: 230px 1fr; min-height: 100vh; }
+    aside {
+      position: fixed;
+      width: 230px;
+      height: 100vh;
+      background: #fff;
+      border-right: 1px solid var(--line);
+      padding: 30px 22px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 38px; font-size: 21px; font-weight: 800; }
+    .brand-mark {
+      width: 34px; height: 34px; display: grid; place-items: center;
+      color: #fff; background: var(--blue); border-radius: 10px;
+    }
+    nav a {
+      display: flex; align-items: center; gap: 12px;
+      height: 44px; padding: 0 13px; margin: 4px 0;
+      color: #748098; text-decoration: none; border-radius: 9px;
+      font-size: 14px; font-weight: 600;
+    }
+    nav a.active { color: var(--blue); background: #eef2ff; }
+    main { grid-column: 2; padding: 24px 34px 40px; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 26px; }
+    h1 { margin: 0; font-size: 25px; }
+    .profile { display: flex; align-items: center; gap: 11px; font-size: 13px; font-weight: 700; }
+    .avatar {
+      width: 38px; height: 38px; border-radius: 50%;
+      background: #dce5ff; display: grid; place-items: center; color: var(--blue);
+    }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+    .card {
+      background: #fff; border: 1px solid var(--line); border-radius: 14px;
+      box-shadow: 0 5px 18px rgba(31, 45, 76, .025);
+    }
+    .stat { padding: 20px; }
+    .stat-label { color: var(--muted); font-size: 12px; margin-bottom: 14px; }
+    .stat-value { font-size: 24px; font-weight: 800; }
+    .stat-foot { margin-top: 8px; color: var(--green); font-size: 11px; }
+    .grid { display: grid; grid-template-columns: 1.7fr 1fr; gap: 18px; margin-top: 18px; }
+    .panel { padding: 20px; min-height: 290px; }
+    .panel-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+    .panel-title h2 { margin: 0; font-size: 15px; }
+    .chart { height: 220px; display: flex; align-items: end; gap: 12px; padding: 10px 8px 25px; border-bottom: 1px solid var(--line); }
+    .bar-group { flex: 1; display: flex; align-items: end; justify-content: center; gap: 4px; height: 100%; position: relative; }
+    .bar { width: 10px; border-radius: 4px 4px 0 0; }
+    .bar.blue { background: var(--blue); }
+    .bar.cyan { background: var(--cyan); }
+    .month { position: absolute; bottom: -20px; color: var(--muted); font-size: 10px; }
+    .activity { display: grid; gap: 16px; }
+    .activity-item { display: grid; grid-template-columns: 38px 1fr auto; align-items: center; gap: 10px; }
+    .icon { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; font-size: 13px; }
+    .icon.blue { background: #edf2ff; color: var(--blue); }
+    .icon.green { background: #eaf8f1; color: var(--green); }
+    .icon.orange { background: #fff4e7; color: #d89448; }
+    .activity strong { display: block; font-size: 12px; }
+    .activity span { color: var(--muted); font-size: 10px; }
+    .amount { font-size: 12px; font-weight: 800; }
+    @media (max-width: 900px) {
+      .shell { grid-template-columns: 74px 1fr; }
+      aside { width: 74px; padding: 24px 13px; }
+      .brand { justify-content: center; }
+      .brand-text, nav a span { display: none; }
+      nav a { justify-content: center; padding: 0; }
+      main { grid-column: 2; padding: 22px; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <div class="brand"><div class="brand-mark">E</div><span class="brand-text">ERP</span></div>
+      <nav>
+        <a class="active" href="#"><b>⌂</b><span>Dashboard</span></a>
+        <a href="#"><b>▦</b><span>Produk</span></a>
+        <a href="#"><b>◎</b><span>Pelanggan</span></a>
+        <a href="#"><b>□</b><span>Pesanan</span></a>
+        <a href="#"><b>▥</b><span>Inventori</span></a>
+        <a href="#"><b>◫</b><span>Keuangan</span></a>
+        <a href="#"><b>⚙</b><span>Pengaturan</span></a>
+      </nav>
+    </aside>
+    <main>
+      <header>
+        <h1>Dashboard</h1>
+        <div class="profile"><div class="avatar">FA</div><div>Fajar A<br><span style="color:#99a1b1;font-size:10px">Administrator</span></div></div>
+      </header>
+      <section class="stats">
+        <article class="card stat"><div class="stat-label">Total Pendapatan</div><div class="stat-value">Rp 248,5 Jt</div><div class="stat-foot">↑ 12,5% bulan ini</div></article>
+        <article class="card stat"><div class="stat-label">Pesanan Baru</div><div class="stat-value">1.284</div><div class="stat-foot">↑ 8,2% bulan ini</div></article>
+        <article class="card stat"><div class="stat-label">Pelanggan Aktif</div><div class="stat-value">892</div><div class="stat-foot">↑ 5,4% bulan ini</div></article>
+        <article class="card stat"><div class="stat-label">Stok Menipis</div><div class="stat-value">24</div><div class="stat-foot" style="color:#dd6b78">↓ Butuh perhatian</div></article>
+      </section>
+      <section class="grid">
+        <article class="card panel">
+          <div class="panel-title"><h2>Ringkasan Penjualan</h2><span style="color:#99a1b1;font-size:11px">2026 ▾</span></div>
+          <div class="chart">
+            <div class="bar-group"><div class="bar blue" style="height:50%"></div><div class="bar cyan" style="height:38%"></div><span class="month">Jan</span></div>
+            <div class="bar-group"><div class="bar blue" style="height:58%"></div><div class="bar cyan" style="height:46%"></div><span class="month">Feb</span></div>
+            <div class="bar-group"><div class="bar blue" style="height:48%"></div><div class="bar cyan" style="height:56%"></div><span class="month">Mar</span></div>
+            <div class="bar-group"><div class="bar blue" style="height:68%"></div><div class="bar cyan" style="height:61%"></div><span class="month">Apr</span></div>
+            <div class="bar-group"><div class="bar blue" style="height:79%"></div><div class="bar cyan" style="height:68%"></div><span class="month">Mei</span></div>
+            <div class="bar-group"><div class="bar blue" style="height:72%"></div><div class="bar cyan" style="height:74%"></div><span class="month">Jun</span></div>
+            <div class="bar-group"><div class="bar blue" style="height:88%"></div><div class="bar cyan" style="height:79%"></div><span class="month">Jul</span></div>
+            <div class="bar-group"><div class="bar blue" style="height:83%"></div><div class="bar cyan" style="height:72%"></div><span class="month">Agu</span></div>
+          </div>
+        </article>
+        <article class="card panel">
+          <div class="panel-title"><h2>Aktivitas Terbaru</h2><span style="color:#3f67e8;font-size:11px">Lihat semua</span></div>
+          <div class="activity">
+            <div class="activity-item"><div class="icon blue">PS</div><div><strong>Pesanan baru #1024</strong><span>2 menit lalu</span></div><div class="amount">Rp 12,5 Jt</div></div>
+            <div class="activity-item"><div class="icon green">PV</div><div><strong>Pembayaran diterima</strong><span>18 menit lalu</span></div><div class="amount">Rp 8,2 Jt</div></div>
+            <div class="activity-item"><div class="icon orange">ST</div><div><strong>Stok diperbarui</strong><span>1 jam lalu</span></div><div class="amount">+240</div></div>
+            <div class="activity-item"><div class="icon blue">PL</div><div><strong>Pelanggan baru</strong><span>3 jam lalu</span></div><div class="amount">PT Maju</div></div>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
